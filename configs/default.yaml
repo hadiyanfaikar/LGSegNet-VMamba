@@ -1,0 +1,92 @@
+experiment:
+  name: default_brain_tumor_seg
+  seed: 42
+  output_dir: outputs
+
+data:
+  dataset_type: figshare  # brats | figshare | folder | synthetic
+  root_dir: ../datasets/Figshare_Brain_Tumor
+  brats_version: brats2021  # brats2018 | brats2020 | brats2021 | brats2023
+  modalities: [t1ce]
+  input_mode: 2d  # 2d | 2.5d | 3d
+  num_slices_25d: 3
+  image_size: [224, 224]
+  num_classes: 1  # Figshare binary tumor mask (1) or BraTS WT/TC/ET (3)
+  multi_label: true
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  normalize: zscore  # zscore | minmax | percentile
+
+model:
+  name: lgsegnet_vmamba  # lgsegnet | lgsegnet_vmamba
+  in_channels: 1
+  num_classes: 1
+  base_channels: 64
+  dropout: 0.1
+  gradient_checkpointing: false
+
+  integration:
+    strategy: bottleneck  # bottleneck | replace_fusion | post_fusion | encoder_stages
+    encoder_stages: [2, 3]
+
+  vmamba:
+    enabled: true
+    depth: 1
+    hidden_dim: 256
+    d_state: 16
+    d_conv: 3
+    expand: 1.5
+    bidirectional: true
+    drop_path: 0.1
+
+  attention:
+    type: cbam  # none | cbam | attention_gate | cbam_attention_gate
+    reduction_ratio: 16
+
+loss:
+  name: dice_focal  # dice | bce | focal | dice_ce | dice_focal | generalized_dice | tversky | focal_tversky
+  dice_weight: 0.7
+  focal_weight: 0.3
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+  tversky_alpha: 0.7
+  tversky_beta: 0.3
+
+training:
+  epochs: 50
+  batch_size: 16
+  gradient_accumulation: 1
+  optimizer: adamw  # adam | adamw | sgd
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  scheduler: cosine  # cosine | plateau | onecycle | cosine_warmup
+  warmup_epochs: 5
+  amp: true
+  amp_dtype: float16  # float16 | bfloat16
+  grad_clip: 1.0
+  early_stopping: 15
+  save_every: 10
+  oom_fallback: true
+  oom_min_batch_size: 1
+
+explainability:
+  gradcam: true
+  gradcam_plus_plus: true
+  integrated_gradients: false
+  target_layer: bottleneck
+  target_regions: [WT, TC, ET]
+
+tuning:
+  enabled: false
+  framework: optuna
+  study_name: lgsegnet_vmamba_study
+  storage: sqlite:///outputs/tuning/optuna_study.db
+  direction: maximize
+  metric: val_dice
+  n_trials: 20
+  timeout: null
+  lightweight_epochs: 5

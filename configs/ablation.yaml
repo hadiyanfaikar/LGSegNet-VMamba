@@ -1,0 +1,98 @@
+base_config: configs/default.yaml
+output_dir: outputs/ablation
+epochs: 50
+image_size: [224, 224]
+batch_size: 16
+
+experiments:
+  E1_original_lgsegnet:
+    enabled: true
+    description: "Original LGSegNet baseline"
+    model:
+      name: lgsegnet
+      vmamba:
+        enabled: false
+      attention:
+        type: none
+    loss:
+      name: dice_ce
+      dice_weight: 0.5
+
+  E2_lgsegnet_vmamba:
+    enabled: true
+    description: "LGSegNet + VMamba bottleneck"
+    model:
+      name: lgsegnet_vmamba
+      integration:
+        strategy: bottleneck
+      vmamba:
+        enabled: true
+        depth: 1
+      attention:
+        type: none
+    loss:
+      name: dice_ce
+      dice_weight: 0.5
+
+  E3_lgsegnet_cbam:
+    enabled: true
+    description: "LGSegNet + CBAM"
+    model:
+      name: lgsegnet_vmamba
+      vmamba:
+        enabled: false
+      attention:
+        type: cbam
+    loss:
+      name: dice_ce
+      dice_weight: 0.5
+
+  E4_lgsegnet_vmamba_cbam:
+    enabled: true
+    description: "LGSegNet + VMamba + CBAM"
+    model:
+      name: lgsegnet_vmamba
+      integration:
+        strategy: bottleneck
+      vmamba:
+        enabled: true
+        depth: 1
+      attention:
+        type: cbam
+    loss:
+      name: dice_ce
+      dice_weight: 0.5
+
+  E5_lgsegnet_vmamba_improved_loss:
+    enabled: true
+    description: "LGSegNet + VMamba + Dice-Focal Loss"
+    model:
+      name: lgsegnet_vmamba
+      integration:
+        strategy: bottleneck
+      vmamba:
+        enabled: true
+        depth: 1
+      attention:
+        type: none
+    loss:
+      name: dice_focal
+      dice_weight: 0.7
+      focal_weight: 0.3
+
+  E6_complete_lgsegnet_vmamba:
+    enabled: true
+    description: "Complete LGSegNet-VMamba (VMamba + CBAM + Dice-Focal)"
+    model:
+      name: lgsegnet_vmamba
+      integration:
+        strategy: bottleneck
+      vmamba:
+        enabled: true
+        depth: 1
+      attention:
+        type: cbam
+    loss:
+      name: dice_focal
+      dice_weight: 0.7
+      focal_weight: 0.3

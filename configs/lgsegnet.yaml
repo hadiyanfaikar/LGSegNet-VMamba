@@ -1,0 +1,52 @@
+experiment:
+  name: lgsegnet_baseline
+  seed: 42
+  output_dir: outputs
+
+data:
+  dataset_type: figshare
+  root_dir: ../datasets/Figshare_Brain_Tumor
+  brats_version: brats2021
+  modalities: [t1ce]
+  input_mode: 2d
+  image_size: [224, 224]
+  num_classes: 1
+  multi_label: true
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  normalize: zscore
+
+model:
+  name: lgsegnet
+  in_channels: 1
+  num_classes: 1
+  base_channels: 64
+  dropout: 0.0
+  gradient_checkpointing: false
+  vmamba:
+    enabled: false
+  attention:
+    type: none
+
+loss:
+  name: dice_ce
+  dice_weight: 0.5
+  ce_weight: 0.5
+
+training:
+  epochs: 50
+  batch_size: 16
+  gradient_accumulation: 1
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  scheduler: cosine
+  amp: true
+  amp_dtype: float16
+  grad_clip: 1.0
+  early_stopping: 15
+  oom_fallback: true

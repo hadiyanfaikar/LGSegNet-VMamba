@@ -1,0 +1,76 @@
+experiment:
+  name: lgsegnet_vmamba_proposed
+  seed: 42
+  output_dir: outputs
+
+data:
+  dataset_type: figshare
+  root_dir: ../datasets/Figshare_Brain_Tumor
+  brats_version: brats2021
+  modalities: [t1ce]
+  input_mode: 2d
+  image_size: [224, 224]
+  num_classes: 1
+  multi_label: true
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  normalize: zscore
+
+model:
+  name: lgsegnet_vmamba
+  in_channels: 1
+  num_classes: 1
+  base_channels: 64
+  dropout: 0.1
+  gradient_checkpointing: false
+
+  integration:
+    strategy: bottleneck  # bottleneck | replace_fusion | post_fusion | encoder_stages
+    encoder_stages: [2, 3]
+
+  vmamba:
+    enabled: true
+    depth: 1
+    hidden_dim: 256
+    d_state: 16
+    d_conv: 3
+    expand: 1.5
+    bidirectional: true
+    drop_path: 0.1
+
+  attention:
+    type: cbam  # none | cbam | attention_gate | cbam_attention_gate
+    reduction_ratio: 16
+
+loss:
+  name: dice_focal
+  dice_weight: 0.7
+  focal_weight: 0.3
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+
+training:
+  epochs: 50
+  batch_size: 16
+  gradient_accumulation: 1
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  scheduler: cosine_warmup
+  warmup_epochs: 5
+  amp: true
+  amp_dtype: float16
+  grad_clip: 1.0
+  early_stopping: 15
+  oom_fallback: true
+
+explainability:
+  gradcam: true
+  gradcam_plus_plus: true
+  integrated_gradients: false
+  target_layer: bottleneck
+  target_regions: [WT, TC, ET]

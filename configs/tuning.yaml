@@ -1,0 +1,61 @@
+base_config: configs/lgsegnet_vmamba.yaml
+
+tuning:
+  enabled: true
+  framework: optuna
+  study_name: lgsegnet_vmamba_hpo
+  storage: sqlite:///outputs/tuning/optuna_study.db
+  direction: maximize
+  metric: val_dice
+  n_trials: 20
+  timeout: null
+  pruning: true
+  lightweight_mode: true
+  lightweight_epochs: 5
+  multi_objective: false
+
+  search_space:
+    learning_rate:
+      type: loguniform
+      low: 0.00001
+      high: 0.001
+    weight_decay:
+      type: loguniform
+      low: 0.00001
+      high: 0.01
+    dropout:
+      type: float
+      low: 0.0
+      high: 0.3
+    batch_size:
+      type: categorical
+      choices: [4, 8, 16]
+    gradient_accumulation:
+      type: categorical
+      choices: [1, 2, 4]
+    optimizer:
+      type: categorical
+      choices: [adamw, adam]
+    scheduler:
+      type: categorical
+      choices: [cosine, cosine_warmup, plateau]
+    vmamba_depth:
+      type: categorical
+      choices: [1, 2]
+    vmamba_expand:
+      type: categorical
+      choices: [1.5, 2.0]
+    integration_strategy:
+      type: categorical
+      choices: [bottleneck, post_fusion, replace_fusion]
+    attention_type:
+      type: categorical
+      choices: [none, cbam, attention_gate, cbam_attention_gate]
+    dice_weight:
+      type: float
+      low: 0.5
+      high: 0.8
+    focal_gamma:
+      type: float
+      low: 1.5
+      high: 3.0
